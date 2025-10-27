@@ -1,0 +1,311 @@
+ import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { RotateCcw } from "lucide-react";
+
+interface Question {
+  id: number;
+  question: string;
+  options: Array<{ text: string; points: number }>;
+}
+
+const questions: Question[] = [
+  {
+    id: 1,
+    question: "¿Cómo te llevaste con la materia durante la cursada?",
+    options: [
+      { text: "La entendí bastante bien, tranqui.", points: 4 },
+      { text: "Tuve mis idas y vueltas, pero la peleé.", points: 3 },
+      { text: "Sufrimiento puro, no quiero ni escuchar el nombre.", points: 2 },
+      { text: "Casi no la seguí, estoy empezando a retomarla ahora.", points: 1 },
+    ],
+  },
+  {
+    id: 2,
+    question: "¿Cuándo fue la última vez que la tocaste posta?",
+    options: [
+      { text: "Esta semana.", points: 4 },
+      { text: "Hace unos días, pero me acuerdo bastante.", points: 3 },
+      { text: "Hace más de dos semanas, necesito repaso urgente.", points: 2 },
+      { text: "No me acuerdo ni dónde están los apuntes. 😬", points: 1 },
+    ],
+  },
+  {
+    id: 3,
+    question: "¿Cuánto falta para el examen?",
+    options: [
+      { text: "Menos de una semana.", points: 3 },
+      { text: "Entre 7 y 15 días.", points: 4 },
+      { text: "Más de 15 días.", points: 2 },
+      { text: "Todavía no tengo fecha (pero ya estoy sufriendo igual).", points: 1 },
+    ],
+  },
+  {
+    id: 4,
+    question: "¿Cuántas horas reales podés estudiar por día?",
+    options: [
+      { text: "Más de 4, bien.", points: 4 },
+      { text: "Entre 2 y 4, si me organizo.", points: 3 },
+      { text: "1 hora con suerte.", points: 2 },
+      { text: "Casi nada, estoy sobreviviendo.", points: 1 },
+    ],
+  },
+  {
+    id: 5,
+    question: "Cuando explicás un tema en voz alta…",
+    options: [
+      { text: "Me sale natural, como si lo enseñara.", points: 4 },
+      { text: "Más o menos, a veces me trabo o mezclo cosas.", points: 3 },
+      { text: "Lo tengo que leer, si no me pierdo.", points: 2 },
+      { text: "No lo practiqué nunca.", points: 1 },
+    ],
+  },
+  {
+    id: 6,
+    question: "¿Cómo venís emocionalmente con esta materia?",
+    options: [
+      { text: "Bien, confiadx.", points: 4 },
+      { text: "Nervios normal, pero manejable.", points: 3 },
+      { text: "Ansiosx, no sé si llego.", points: 2 },
+      { text: "Bloqueadx total, quiero llorar.", points: 1 },
+    ],
+  },
+  {
+    id: 7,
+    question: "¿Qué tan ordenados tenés tus materiales de estudio?",
+    options: [
+      { text: "Todo limpio, resumido y a mano.", points: 4 },
+      { text: "Medianamente, pero me entiendo.", points: 3 },
+      { text: "Caos total: mil archivos y cero método.", points: 2 },
+      { text: "Ni sé qué tengo, lo averiguo cuando empiece.", points: 1 },
+    ],
+  },
+  {
+    id: 8,
+    question: "¿Tenés un plan de repaso claro?",
+    options: [
+      { text: "Sí, con fechas y temas definidos.", points: 4 },
+      { text: "Más o menos, tengo una idea general.", points: 3 },
+      { text: "Cero. Estoy viendo \"día a día\".", points: 2 },
+      { text: "Plan no, fe sí. 😅", points: 1 },
+    ],
+  },
+  {
+    id: 9,
+    question: "¿Sentís que sabés explicar lo que estudiaste, no solo repetirlo?",
+    options: [
+      { text: "Sí, puedo explicarlo con mis palabras.", points: 4 },
+      { text: "Algunas cosas sí, otras las tengo medio memorizadas.", points: 3 },
+      { text: "Lo entiendo, pero me cuesta decirlo.", points: 2 },
+      { text: "Ni eso, repito sin entender mucho.", points: 1 },
+    ],
+  },
+  {
+    id: 10,
+    question: "¿Cómo estás durmiendo y comiendo estos días?",
+    options: [
+      { text: "Bien, tranqui, cuidándome.", points: 4 },
+      { text: "Regular, algo dormí y comí.", points: 3 },
+      { text: "Mal, pero \"ya va a pasar\".", points: 2 },
+      { text: "Qué dormir, qué comer. Soy un resumen con patas.", points: 1 },
+    ],
+  },
+];
+
+export default function Quiz() {
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [showResults, setShowResults] = useState(false);
+  const [answeredQuestions, setAnsweredQuestions] = useState<number[]>([]);
+
+  const progress = ((currentQuestion + 1) / questions.length) * 100;
+
+  const handleAnswerClick = (answerIndex: number) => {
+    if (answeredQuestions.includes(currentQuestion)) return;
+    
+    setSelectedAnswer(answerIndex);
+    
+    const points = questions[currentQuestion].options[answerIndex].points;
+    setScore(score + points);
+    
+    setAnsweredQuestions([...answeredQuestions, currentQuestion]);
+  };
+
+  const handleNext = () => {
+    if (currentQuestion < questions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+      setSelectedAnswer(null);
+    } else {
+      setShowResults(true);
+    }
+  };
+
+  const handleRestart = () => {
+    setCurrentQuestion(0);
+    setSelectedAnswer(null);
+    setScore(0);
+    setShowResults(false);
+    setAnsweredQuestions([]);
+  };
+
+  if (showResults) {
+    const maxScore = 40;
+    const percentage = (score / maxScore) * 100;
+    
+    let resultColor = "";
+    let resultEmoji = "";
+    let resultTitle = "";
+    let resultSubtitle = "";
+    let resultDescription = "";
+    let resultTip = "";
+    let resultAction = "";
+    
+    if (score >= 25) {
+      resultColor = "success";
+      resultEmoji = "🟢";
+      resultTitle = "Estás para rendir 💪";
+      resultSubtitle = "No perfecto, pero con cabeza y criterio.";
+      resultDescription = "Sabés más de lo que creés. Ya hiciste el recorrido, entendiste los temas y podés explicarlos sin depender del apunte. Te queda ajustar detalles y cuidar la ansiedad: no sobreestudies, no repases hasta la madrugada.";
+      resultTip = "💬 Tip melbakero: el examen no es un enemigo, es una instancia para mostrar todo lo que construiste. Confiá en tu método, no en la suerte.";
+      resultAction = "🧭 Ya estás listx. Prepará tus cosas, dormí bien y andá a rendir con calma.";
+    } else if (score >= 15) {
+      resultColor = "primary";
+      resultEmoji = "🟡";
+      resultTitle = "Casi, te falta una vueltita más 🔁";
+      resultSubtitle = "Tenés el conocimiento, pero todavía no está del todo ordenado.";
+      resultDescription = "Sabés los temas, pero te trabás al explicarlos o te falta repasar con lógica. No es que no puedas, es que todavía no llegaste al punto en el que todo encaja.";
+      resultTip = "💬 Tip melbakero: practicá en voz alta, hacé una lista de temas flojos y usá los próximos días para afinar. Tu problema no es falta de estudio, es exceso de ruido mental.";
+      resultAction = "🌿 Dale una semana más de repaso y vas a sentir la diferencia.";
+    } else {
+      resultColor = "destructive";
+      resultEmoji = "🔴";
+      resultTitle = "Todavía no 🚧";
+      resultSubtitle = "No es no poder, es no estar listx todavía.";
+      resultDescription = "Estás cansadx, desordenadx o recién empezando. Ir así solo te va a frustrar. Y frustrarte con algo que todavía podés mejorar no tiene sentido.";
+      resultTip = "💬 Tip melbakero: frená, organizate y armá un plan realista. Repasá por bloques, buscá entender antes de memorizar y dormí. Te lo prometo: llegar con cabeza vale más que llegar con apuro.";
+      resultAction = "💜 Y si no sabés por dónde arrancar, el Taller Pre-Examen puede ayudarte a armar ese plan sin colapsar.";
+    }
+    
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-background to-accent/20">
+        <Card className="w-full max-w-3xl p-8 md:p-12 space-y-6 shadow-card animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="space-y-4 text-center">
+            <div className="text-4xl">{resultEmoji}</div>
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-primary to-primary-glow text-primary-foreground text-2xl font-bold shadow-elegant">
+              {score}
+            </div>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground">
+              {resultTitle}
+            </h2>
+            <p className="text-lg font-semibold text-muted-foreground">
+              {resultSubtitle}
+            </p>
+          </div>
+
+          <div className="w-full bg-secondary rounded-full h-3 overflow-hidden">
+            <div
+              className={`h-full transition-all duration-1000 ease-out ${
+                resultColor === "success" 
+                  ? "bg-success" 
+                  : resultColor === "destructive" 
+                  ? "bg-destructive" 
+                  : "bg-gradient-to-r from-primary to-primary-glow"
+              }`}
+              style={{ width: `${percentage}%` }}
+            />
+          </div>
+
+          <div className="space-y-4 text-left">
+            <p className="text-base leading-relaxed text-foreground">
+              {resultDescription}
+            </p>
+            
+            <div className="bg-accent/50 rounded-lg p-4 border-l-4 border-primary">
+              <p className="text-sm leading-relaxed text-foreground">
+                {resultTip}
+              </p>
+            </div>
+            
+            <p className="text-base font-semibold text-foreground">
+              {resultAction}
+            </p>
+          </div>
+
+          <div className="pt-4 flex flex-col items-center gap-3">
+            <p className="text-sm text-muted-foreground">
+              Puntaje: {score} de {maxScore} puntos
+            </p>
+            <Button onClick={handleRestart} size="lg" className="gap-2">
+              <RotateCcw className="w-4 h-4" />
+              Volver a hacer el test
+            </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const question = questions[currentQuestion];
+  const isAnswered = answeredQuestions.includes(currentQuestion);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-background to-accent/20">
+      <div className="w-full max-w-3xl space-y-6">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-sm text-muted-foreground">
+            <span>Pregunta {currentQuestion + 1} de {questions.length}</span>
+            <span>{Math.round(progress)}%</span>
+          </div>
+          <Progress value={progress} className="h-2" />
+        </div>
+
+        <Card className="p-6 md:p-10 space-y-6 shadow-card animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <div className="space-y-2">
+            <span className="inline-block px-3 py-1 text-sm font-semibold rounded-full bg-primary/10 text-primary">
+              🟣 P{currentQuestion + 1}
+            </span>
+            <h2 className="text-xl md:text-2xl font-bold text-foreground leading-tight">
+              {question.question}
+            </h2>
+          </div>
+
+          <div className="grid gap-3">
+            {question.options.map((option, index) => {
+              const isSelected = selectedAnswer === index;
+
+              return (
+                <button
+                  key={index}
+                  onClick={() => handleAnswerClick(index)}
+                  disabled={isAnswered}
+                  className={`
+                    relative w-full p-4 text-left rounded-xl border-2 transition-all duration-200
+                    ${!isAnswered && "hover:border-primary hover:shadow-elegant cursor-pointer hover:scale-[1.01]"}
+                    ${isAnswered && isSelected && "border-primary bg-primary/5 cursor-default"}
+                    ${isAnswered && !isSelected && "opacity-50 cursor-not-allowed"}
+                    ${!isAnswered && "border-border bg-card"}
+                  `}
+                >
+                  <span className="text-sm md:text-base leading-relaxed">
+                    {option.text}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <Button
+            onClick={handleNext}
+            disabled={!isAnswered}
+            size="lg"
+            className="w-full"
+          >
+            {currentQuestion === questions.length - 1 ? "Ver resultados" : "Siguiente pregunta"}
+          </Button>
+        </Card>
+      </div>
+    </div>
+  );
+}
